@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class Registration Prototype</title>
+  <link rel="stylesheet" href="./styles.css?v=7">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+      // Class registration prototype. All data is hardcoded and state lives in memory.
+
+      /* ==================== Sample data ==================== */
+
+      // Hardcoded sample data (no backend). Times are decimal hours (14.5 = 2:30 PM).
+      const COURSES = [
+        { code: "INFO 5602", title: "Human-Computer Interaction", subject: "INFO", credits: 3, campus: "Main", areas: [],
+          desc: "Principles of designing, prototyping and evaluating interactive systems, with emphasis on user research and usability testing.",
+          prereq: "INFO 2301 or instructor consent.", notes: "Studio-style class. Laptop recommended.",
+          sections: [
+            { id: "001", days: ["M","W"], start: 13, end: 14.25, instr: "Dr. Alvarez", seats: 8, loc: "Main", mode: "In person" },
+            { id: "002", days: ["T","Th"], start: 9.5, end: 10.75, instr: "Dr. Chen", seats: 0, loc: "Main", mode: "In person" },
+            { id: "003", days: ["F"], start: 10, end: 12.5, instr: "Staff", seats: 14, loc: "Online", mode: "Online" } ] },
+        { code: "INFO 5600", title: "Introduction to Information Science", subject: "INFO", credits: 3, campus: "Main", areas: [],
+          desc: "Survey of the field: information systems, people, and the societies that use them.",
+          prereq: "None.", notes: "Required for all INFO graduate students.",
+          sections: [{ id: "001", days: ["T","Th"], start: 11, end: 12.25, instr: "Dr. Patel", seats: 22, loc: "Main", mode: "In person" }] },
+        { code: "INFO 4609", title: "Interface Design Studio", subject: "INFO", credits: 3, campus: "Main", areas: [],
+          desc: "Hands-on user interface design, from sketches and wireframes through high-fidelity prototypes.",
+          prereq: "INFO 3504.", notes: "Final project is presented to industry guests.",
+          sections: [
+            { id: "001", days: ["M","W"], start: 10, end: 11.25, instr: "Prof. Kim", seats: 5, loc: "Main", mode: "In person" },
+            { id: "002", days: ["M","W"], start: 15.5, end: 16.75, instr: "Prof. Kim", seats: 11, loc: "Main", mode: "In person" } ] },
+        { code: "ARTH 1300", title: "Art and Society", subject: "ARTH", credits: 3, campus: "Main", areas: ["arts", "divGlobal"],
+          desc: "How art shapes and reflects culture, from cave paintings to street murals.",
+          prereq: "None.", notes: "Includes one museum visit.",
+          sections: [{ id: "001", days: ["T","Th"], start: 14, end: 15.25, instr: "Dr. Morales", seats: 30, loc: "Main", mode: "In person" }] },
+        { code: "PSYC 1001", title: "General Psychology", subject: "PSYC", credits: 4, campus: "Main", areas: ["socsci"],
+          desc: "An overview of the science of behavior and mental processes.",
+          prereq: "None.", notes: "Includes a weekly recitation.",
+          sections: [
+            { id: "001", days: ["M","W","F"], start: 9, end: 9.83, instr: "Dr. Okafor", seats: 40, loc: "Main", mode: "In person" },
+            { id: "002", days: ["M","W","F"], start: 13, end: 13.83, instr: "Dr. Okafor", seats: 3, loc: "Main", mode: "In person" } ] },
+        { code: "ENVS 1000", title: "Environment and Society", subject: "ENVS", credits: 3, campus: "Main", areas: ["socsci", "natsci"],
+          desc: "Human impact on natural systems and the policies that respond to it.",
+          prereq: "None.", notes: "Online sections are asynchronous.",
+          sections: [{ id: "001", days: ["T","Th"], start: 8, end: 9.25, instr: "Dr. Ruiz", seats: 18, loc: "Main", mode: "In person" }] },
+        { code: "PHIL 1100", title: "Ethics and Technology", subject: "PHIL", credits: 3, campus: "Main", areas: ["arts"],
+          desc: "Moral questions raised by AI, privacy, and social media.",
+          prereq: "None.", notes: "Discussion-heavy.",
+          sections: [{ id: "001", days: ["W"], start: 12, end: 14.5, instr: "Dr. Bell", seats: 16, loc: "Online", mode: "Online" }] },
+        { code: "CSCI 1300", title: "Computer Science 1", subject: "CSCI", credits: 4, campus: "Main", areas: ["computing"],
+          desc: "Introduction to programming and problem solving in Python.",
+          prereq: "None.", notes: "Lab section required.",
+          sections: [{ id: "001", days: ["M","W","F"], start: 11, end: 11.83, instr: "Dr. Nguyen", seats: 25, loc: "Main", mode: "In person" }] },
+        { code: "CSCI 3202", title: "Introduction to Artificial Intelligence", subject: "CSCI", credits: 3, campus: "Main", areas: ["computing"],
+          desc: "Search, planning, machine learning and the foundations of modern AI.",
+          prereq: "CSCI 2270.", notes: "Intro to AI is a popular course — seats fill fast.",
+          sections: [{ id: "001", days: ["T","Th"], start: 12.5, end: 13.75, instr: "Dr. Singh", seats: 6, loc: "Main", mode: "In person" }] },
+        { code: "MATH 2300", title: "Calculus 2", subject: "MATH", credits: 4, campus: "East", areas: ["math"],
+          desc: "Integration techniques, sequences and series.",
+          prereq: "MATH 1300.", notes: "Held at the East campus.",
+          sections: [{ id: "001", days: ["M","T","W","Th"], start: 15, end: 15.83, instr: "Dr. Lowe", seats: 9, loc: "East", mode: "In person" }] },
+        { code: "COMM 1210", title: "Public Speaking", subject: "COMM", credits: 3, campus: "East", areas: ["socsci"],
+          desc: "Practice building and delivering clear, confident presentations.",
+          prereq: "None.", notes: "Includes four recorded speeches.",
+          sections: [{ id: "001", days: ["T","Th"], start: 10, end: 11.25, instr: "Prof. Hart", seats: 12, loc: "East", mode: "In person" }] },
+        { code: "SOCY 1001", title: "Introduction to Sociology", subject: "SOCY", credits: 3, campus: "Main", areas: ["socsci", "divUS"],
+          desc: "How groups, institutions, and inequality shape everyday life.",
+          prereq: "None.", notes: "Weekly reading responses.",
+          sections: [{ id: "001", days: ["M","W"], start: 14.5, end: 15.75, instr: "Dr. Frost", seats: 20, loc: "Main", mode: "In person" }] },
+        { code: "INFO 1010", title: "Digital Tools Workshop", subject: "INFO", credits: 1, campus: "Main", areas: ["computing"],
+          desc: "Short weekly workshop on the software used across information science courses.",
+          prereq: "None.", notes: "Pass/fail.",
+          sections: [{ id: "001", days: ["F"], start: 13, end: 13.83, instr: "Staff", seats: 15, loc: "Main", mode: "In person" }] },
+        { code: "COMM 2200", title: "Professional Communication", subject: "COMM", credits: 2, campus: "East", areas: ["writeL"],
+          desc: "Writing and speaking for the workplace, from email to project pitches.",
+          prereq: "None.", notes: "Held at the East campus.",
+          sections: [{ id: "001", days: ["W"], start: 16, end: 17.83, instr: "Prof. Hart", seats: 10, loc: "East", mode: "In person" }] },
+        { code: "WRTG 1150", title: "First-Year Writing", subject: "WRTG", credits: 3, campus: "Main", areas: ["writeL"],
+          desc: "Core skills in college-level argument and revision.",
+          prereq: "None.", notes: "Sample class for this prototype.",
+          sections: [{ id: "001", days: ["M", "W"], start: 9.5, end: 10.75, instr: "Dr. Reyes", seats: 12, loc: "Main", mode: "In person" }] },
+        { code: "WRTG 3030", title: "Writing on Science and Society", subject: "WRTG", credits: 3, campus: "Main", areas: ["writeU"],
+          desc: "Upper-level writing about science for public audiences.",
+          prereq: "None.", notes: "Sample class for this prototype.",
+          sections: [{ id: "001", days: ["T", "Th"], start: 15.5, end: 16.75, instr: "Dr. Reyes", seats: 7, loc: "Main", mode: "In person" }] },
+        { code: "SPAN 1010", title: "Beginning Spanish", subject: "SPAN", credits: 4, campus: "Main", areas: ["lang", "divGlobal"],
+          desc: "Speaking, listening, reading and writing for new learners.",
+          prereq: "None.", notes: "Sample class for this prototype.",
+          sections: [{ id: "001", days: ["M", "T", "W", "Th"], start: 10, end: 10.83, instr: "Prof. Vega", seats: 14, loc: "Main", mode: "In person" }] },
+        { code: "HIST 1015", title: "United States History", subject: "HIST", credits: 3, campus: "Main", areas: ["ushist", "divUS"],
+          desc: "Major events and debates in United States history.",
+          prereq: "None.", notes: "Sample class for this prototype.",
+          sections: [{ id: "001", days: ["M", "W", "F"], start: 12, end: 12.83, instr: "Dr. Grant", seats: 33, loc: "Main", mode: "In person" }] },
+        { code: "HIST 1020", title: "World History", subject: "HIST", credits: 3, campus: "Main", areas: ["worldhist", "divGlobal"],
+          desc: "Connections between societies across the globe.",
+          prereq: "None.", notes: "Sample class for this prototype.",
+          sections: [{ id: "001", days: ["T", "Th"], start: 9.5, end: 10.75, instr: "Dr. Ito", seats: 28, loc: "Main", mode: "In person" }] },
+        { code: "PHIL 3140", title: "Environmental Ethics", subject: "PHIL", credits: 3, campus: "Main", areas: ["arts", "socsci"],
+          desc: "Ethical questions about nature, climate and policy.",
+          prereq: "None.", notes: "Sample class for this prototype.",
+          sections: [{ id: "001", days: ["M", "W"], start: 16, end: 17.25, instr: "Dr. Bell", seats: 11, loc: "Main", mode: "In person" }] },
+        { code: "GEOL 1030", title: "Physical Geology Lab", subject: "GEOL", credits: 4, campus: "Main", areas: ["natsci", "phys", "lab"],
+          desc: "Rocks, landscapes and the Flatirons, with a weekly lab.",
+          prereq: "None.", notes: "Sample class for this prototype.",
+          sections: [{ id: "001", days: ["T", "Th"], start: 13, end: 14.83, instr: "Dr. Stone", seats: 19, loc: "Main", mode: "In person" }] },
+        { code: "EBIO 1210", title: "General Biology with Lab", subject: "EBIO", credits: 4, campus: "Main", areas: ["natsci", "bio", "lab"],
+          desc: "Cells, genetics and evolution, with a weekly lab.",
+          prereq: "None.", notes: "Sample class for this prototype.",
+          sections: [{ id: "001", days: ["M", "W", "F"], start: 14, end: 14.83, instr: "Dr. Park", seats: 21, loc: "Main", mode: "In person" }] }
+      ];
+
+      /* ==================== Degree requirements ==================== */
+
+      // Subject areas used to tag the sample classes. Which class counts toward what is made up for the prototype.
+      const AREAS = {
+        arts: "Arts & Humanities", socsci: "Social Science", natsci: "Natural Science", bio: "Biological Science",
+        phys: "Physical Science", lab: "Science Lab", math: "Math", writeL: "Writing", writeU: "Upper-Level Writing",
+        lang: "Foreign Language", divUS: "U.S. Diversity", divGlobal: "Global Diversity", computing: "Computing",
+        ushist: "U.S. History", worldhist: "World History"
+      };
+
+      // Requirement names follow the Gen Ed / Core / Hum & Soc Sci dropdowns on classes.colorado.edu.
+      // Each entry is [name, areas that satisfy it, optional "lower" or "upper" course level].
+      const COLLEGES = {
+        as: { name: "A&S", reqs: [
+          ["Distribution: Arts & Humanities", ["arts"]], ["Distribution: Social Sciences", ["socsci"]],
+          ["Distribution: Natural Sciences", ["natsci"]], ["Distribution: Natural Sci Lab", ["lab"]],
+          ["Quantitative Reasoning & Math", ["math"]], ["Foreign Language", ["lang"]],
+          ["Diversity: U.S. Perspective", ["divUS"]], ["Diversity: Global Perspective", ["divGlobal"]],
+          ["Written Communication: Lower", ["writeL"]], ["Written Communication: Upper", ["writeU"]]] },
+        busn: { name: "BUSN", reqs: [
+          ["Arts & Humanities", ["arts"]], ["Natural Science", ["natsci"]],
+          ["Diversity: U.S. Perspective", ["divUS"]], ["Diversity: Global Perspective", ["divGlobal"]],
+          ["Written Communication", ["writeL", "writeU"]]] },
+        cmdi: { name: "CMDI", reqs: [
+          ["Composition & Expression: Lower", ["writeL"]], ["Composition & Expression: Upper", ["writeU"]],
+          ["Computing", ["computing"]], ["Quantitative Thinking", ["math"]], ["Humanities and the Arts", ["arts"]],
+          ["People and Society", ["socsci"]], ["Natural World", ["natsci"]], ["Natural World Lab", ["lab"]],
+          ["Historical Views: CMDI", ["ushist", "worldhist"]], ["Historical Views: Non-CMDI", ["ushist", "worldhist"]],
+          ["Diversity & Global Cultures: CMDI", ["divGlobal"]], ["Diversity & Global Cultures: Non-CMDI", ["divGlobal"]],
+          ["Foreign Language", ["lang"]]] },
+        educ: { name: "EDUC", reqs: [
+          ["Arts and Humanities", ["arts"]], ["Social Science", ["socsci"]], ["Mathematics", ["math"]],
+          ["Biological Science", ["bio"]], ["Physical Science", ["phys"]], ["Science Lab", ["lab"]],
+          ["Cultural Geography", ["divGlobal"]], ["U.S. History", ["ushist"]], ["World History", ["worldhist"]],
+          ["Foreign Language", ["lang"]], ["Diversity: U.S. Perspective", ["divUS"]], ["Diversity: Global Perspective", ["divGlobal"]],
+          ["Written Communication: Lower", ["writeL"]], ["Written Communication: Upper", ["writeU"]]] },
+        engr: { name: "ENGR", reqs: [
+          ["Writing Requirement", ["writeL", "writeU"]], ["Humanities & Social Science", ["arts", "socsci"]]] },
+        envd: { name: "ENVD", reqs: [
+          ["Humanities: Lower", ["arts"], "lower"], ["Humanities: Upper", ["arts"], "upper"],
+          ["Social Science: Lower", ["socsci"], "lower"], ["Social Science: Upper", ["socsci"], "upper"],
+          ["Writing: Lower", ["writeL"]], ["Writing: Upper", ["writeU"]]] },
+        musc: { name: "MUSC", reqs: [
+          ["Arts & Humanities", ["arts"]], ["Social Science", ["socsci"]], ["Natural Science", ["natsci"]],
+          ["Quantitative Reasoning", ["math"]], ["Written Communication", ["writeL", "writeU"]], ["Foreign Language", ["lang"]],
+          ["Diversity: U.S. Perspective", ["divUS"]], ["Diversity: Global Perspective", ["divGlobal"]]] }
+      };
+
+      /* ==================== Helpers and search logic ==================== */
+
+      const DAYS = ["M", "T", "W", "Th", "F"];
+      const EMPTY_FILTERS = { college: "", req: "", subject: "", campus: "", from: "", to: "", days: [], mode: "", credits: "" };
+      const TIMES = Array.from({ length: 21 }, (_, i) => 8 + i / 2); // 8:00 AM to 6:00 PM, every 30 min
+
+      const byCode = (c) => COURSES.find((x) => x.code === c);
+      // Names of the requirements a class satisfies for one college. 3000-level and above counts as upper.
+      const reqsMet = (c, college) => {
+        const level = +c.code.split(" ")[1] >= 3000 ? "upper" : "lower";
+        return COLLEGES[college].reqs
+          .filter(([, areas, only]) => (!only || only === level) && areas.some((a) => c.areas.includes(a)))
+          .map(([name]) => name);
+      };
+      const sec = (code, id) => byCode(code).sections.find((s) => s.id === id);
+      // Cart items are {code, sec, wait}. "wait" marks a waitlisted section.
+      const itemKey = (i) => `${i.code}-${i.sec}`;
+      const sameSlot = (a, b) => a.code === b.code && !a.wait === !b.wait; // one enrolled + one waitlisted section per course
+      const sumCredits = (items) => items.reduce((t, i) => t + byCode(i.code).credits, 0);
+
+      function fmt(h) {
+        const hh = Math.floor(h), m = Math.round((h - hh) * 60);
+        return `${((hh + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${hh >= 12 ? "PM" : "AM"}`;
+      }
+      const when = (s) => `${s.days.join("")} ${fmt(s.start)}–${fmt(s.end)}`;
+
+      function activeFilters(f) {
+        const out = [];
+        const labels = {
+          college: (v) => `${COLLEGES[v].name} requirements`,
+          from: (v) => `Starts ${fmt(+v)} or later`,
+          to: (v) => `Ends by ${fmt(+v)}`,
+          subject: (v) => `Major: ${v}`,
+          campus: (v) => `${v} campus`,
+          credits: (v) => `${v} credit${v === "1" ? "" : "s"}`
+        };
+        ["college", "req", "subject", "campus", "from", "to", "mode", "credits"].forEach((k) => {
+          if (f[k]) out.push({ k, label: labels[k] ? labels[k](f[k]) : f[k] });
+        });
+        f.days.forEach((d) => out.push({ k: "day", v: d, label: "Day: " + d }));
+        return out;
+      }
+
+      function sectionFits(s, f) {
+        if (f.from && s.start < +f.from) return false;
+        if (f.to && s.end > +f.to) return false;
+        if (f.days.length && !s.days.some((d) => f.days.includes(d))) return false;
+        if (f.campus && s.loc !== f.campus) return false;
+        if (f.mode && s.mode !== f.mode) return false;
+        return true;
+      }
+      function courseFits(c, f) {
+        if (f.college) {
+          const met = reqsMet(c, f.college);
+          if (!met.length || (f.req && !met.includes(f.req))) return false;
+        }
+        if (f.subject && c.subject !== f.subject) return false;
+        if (f.credits && c.credits !== +f.credits) return false;
+        return c.sections.some((s) => sectionFits(s, f));
+      }
+      function search(query, f) {
+        const q = query.trim().toLowerCase().replace(/\s+/g, " ");
+        const base = COURSES.filter((c) => courseFits(c, f));
+        if (!q) return { exact: [], related: base };
+        const exact = base.filter((c) => c.code.toLowerCase() === q);
+        const related = base.filter((c) => !exact.includes(c) && (
+          c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || c.subject.toLowerCase() === q ||
+          c.areas.some((a) => AREAS[a].toLowerCase().includes(q)) ||
+          (q.startsWith("intro") && c.title.toLowerCase().includes("introduction"))));
+        return { exact, related };
+      }
+
+      /* ==================== Shared components ==================== */
+
+      // Both search boxes edit the shared query directly, so what is typed is always what is applied.
+      function Header({ query, showSearch, cartCount, onLogo, onType, onSearch, onCart }) {
+        return (
+          <header className="topbar">
+            <button className="logo" onClick={onLogo} aria-label="CU home" />
+            {showSearch && (
+              <form className="search top-search" onSubmit={(e) => { e.preventDefault(); onSearch(); }}>
+                <input type="search" placeholder="Search…" aria-label="Search classes"
+                  value={query} onChange={(e) => onType(e.target.value)} />
+              </form>
+            )}
+            <button className="pill" id="cartBtn" onClick={onCart}>Cart ({cartCount})</button>
+          </header>
+        );
+      }
+
+      function Tracker({ filters, onRemove, onClear }) {
+        const af = activeFilters(filters);
+        return (
+          <div className="tracker">
+            <b>Active filters:</b>
+            {af.length === 0 && <span className="muted">None</span>}
+            {af.map((a) => (
+              <span className="chip" key={a.k + (a.v || "")}>
+                {a.label}
+                <button aria-label={`Remove ${a.label}`} onClick={() => onRemove(a)}>×</button>
+              </span>
+            ))}
+            {af.length > 0 && <button className="link" onClick={onClear}>Clear all</button>}
+          </div>
+        );
+      }
+
+      function Select({ label, value, options, onChange }) {
+        return (
+          <>
+            <label>{label}</label>
+            <select value={value} onChange={(e) => onChange(e.target.value)}>
+              <option value="">—</option>
+              {options.map((o) => {
+                const [v, text] = Array.isArray(o) ? o : [o, o];
+                return <option key={v} value={v}>{text}</option>;
+              })}
+            </select>
+          </>
+        );
+      }
+
+      // Pick an exact window: earliest start and latest end. Each list hides times that would make an empty window.
+      function TimeRange({ from, to, setFilter }) {
+        const picker = (label, key, value, times) => (
+          <label>{label}
+            <select value={value} onChange={(e) => setFilter(key, e.target.value)}>
+              <option value="">Any</option>
+              {times.map((t) => <option key={t} value={t}>{fmt(t)}</option>)}
+            </select>
+          </label>
+        );
+        return (
+          <>
+            <label>Class times</label>
+            <div className="time-range">
+              {picker("Earliest start", "from", from, TIMES.filter((t) => !to || t < +to))}
+              {picker("Latest end", "to", to, TIMES.filter((t) => !from || t > +from))}
+            </div>
+          </>
+        );
+      }
+
+      // Two steps: choose a college, then (optionally) one of that college's requirements.
+      function DegreeRequirements({ college, req, setFilter }) {
+        return (
+          <>
+            <label>Degree requirements</label>
+            <div className="req-group">
+              <label>Your college
+                <select value={college} onChange={(e) => setFilter("college", e.target.value)}>
+                  <option value="">Any</option>
+                  {Object.entries(COLLEGES).map(([key, c]) => <option key={key} value={key}>{c.name}</option>)}
+                </select>
+              </label>
+              <label>Requirement
+                <select value={req} disabled={!college} onChange={(e) => setFilter("req", e.target.value)}>
+                  <option value="">{college ? "Any requirement" : "Pick a college first"}</option>
+                  {college && COLLEGES[college].reqs.map(([name]) => <option key={name}>{name}</option>)}
+                </select>
+              </label>
+            </div>
+          </>
+        );
+      }
+
+      function Filters({ filters, setFilter, toggleDay, advOpen, toggleAdv, onShow }) {
+        const subjects = [...new Set(COURSES.map((c) => c.subject))].sort();
+        return (
+          <aside className="panel filters">
+            <h2>Filters</h2>
+            <DegreeRequirements college={filters.college} req={filters.req} setFilter={setFilter} />
+            <Select label="Major" value={filters.subject} options={subjects} onChange={(v) => setFilter("subject", v)} />
+            <Select label="Campus" value={filters.campus} options={[["Main", "Main campus"], ["East", "East campus"]]} onChange={(v) => setFilter("campus", v)} />
+            <TimeRange from={filters.from} to={filters.to} setFilter={setFilter} />
+            <label>Days</label>
+            <div className="days">
+              {DAYS.map((d) => (
+                <button key={d} className={"day" + (filters.days.includes(d) ? " on" : "")} onClick={() => toggleDay(d)}>{d}</button>
+              ))}
+            </div>
+            <button className="adv-toggle" onClick={toggleAdv}>{advOpen ? "▾" : "▸"} Advanced search</button>
+            {advOpen && (
+              <div className="adv">
+                <Select label="Location / session" value={filters.mode} options={["In person", "Online"]} onChange={(v) => setFilter("mode", v)} />
+                <Select label="Credit hours" value={filters.credits} options={["1", "2", "3", "4"]} onChange={(v) => setFilter("credits", v)} />
+              </div>
+            )}
+            <div className="spacer" />
+            <button className="btn primary block" onClick={onShow}>Show results</button>
+          </aside>
+        );
+      }
+
+      const WaitTag = () => <span className="tag wait">Waitlisted</span>;
+
+      function CartPanel({ cart, onRemove, onCheckout }) {
+        return (
+          <aside className="panel cart-panel">
+            <h2>Cart</h2>
+            {cart.length === 0 && <span className="muted">Empty</span>}
+            {cart.map((i) => (
+              <div className="cart-item" key={itemKey(i)}>
+                <b>{i.code}</b>{byCode(i.code).title}<br />
+                <span className="muted">Section {i.sec} · {when(sec(i.code, i.sec))}</span>
+                <div className="cart-item-foot">
+                  {i.wait ? <WaitTag /> : <span />}
+                  <button className="link" aria-label={`Remove ${i.code} section ${i.sec}`} onClick={() => onRemove(i)}>Remove</button>
+                </div>
+              </div>
+            ))}
+            <div className="spacer" />
+            <button className="btn block" onClick={onCheckout}>Check out</button>
+          </aside>
+        );
+      }
+
+      function Toast({ toast, onUndo }) {
+        if (!toast) return null;
+        return (
+          <div className="toast" role="status">
+            <span>✓ {toast.msg}</span>
+            {toast.undo && <button onClick={onUndo}>Undo</button>}
+          </div>
+        );
+      }
+
+      function Modal({ onClose, children }) {
+        return (
+          <div className="overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+            <div className="modal" role="dialog" aria-modal="true">{children}</div>
+          </div>
+        );
+      }
+
+      function RemoveModal({ item, onKeep, onRemove }) {
+        return (
+          <Modal onClose={onKeep}>
+            <h2>Remove this class?</h2>
+            <p className="muted">
+              {item.code} section {item.sec} will be taken out of your cart{item.wait ? " and you will leave its waitlist" : ""}.
+            </p>
+            <div className="btns">
+              <button className="btn" onClick={onKeep}>Keep</button>
+              <button className="btn primary" onClick={() => onRemove(item)}>Remove</button>
+            </div>
+          </Modal>
+        );
+      }
+
+      function CheckoutModal({ cart, onBack, onConfirm }) {
+        const [reviewed, setReviewed] = React.useState(false);
+        const total = sumCredits(cart.filter((i) => !i.wait));
+        const waitTotal = sumCredits(cart.filter((i) => i.wait));
+        return (
+          <Modal onClose={onBack}>
+            <span className="muted">Step 2 of 3</span>
+            <h2>Confirm registration</h2>
+            {cart.map((i) => {
+              const c = byCode(i.code);
+              return (
+                <div className="row" key={itemKey(i)}>
+                  <span><b>{c.code}</b> · {c.title}<br /><span className="muted">Section {i.sec} · {when(sec(i.code, i.sec))}</span>
+                    {i.wait && <><br /><WaitTag /></>}</span>
+                  <span>{c.credits} cr</span>
+                </div>
+              );
+            })}
+            <div className="total"><span>Total credits</span><span>{total}</span></div>
+            {waitTotal > 0 && <span className="muted">Waitlisted: {waitTotal} credits (not included in total)</span>}
+            <label><input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} /> I reviewed my classes</label>
+            <div className="btns">
+              <button className="btn" onClick={onBack}>Go back</button>
+              <button className="btn primary" disabled={!reviewed} onClick={onConfirm}>Confirm &amp; register</button>
+            </div>
+          </Modal>
+        );
+      }
+
+      /* ==================== Screens ==================== */
+
+      const seatsText = (n) =>
+        n === 0 ? <span className="seats full">Full</span> : <span className={"seats" + (n <= 5 ? " low" : "")}>{n} seats</span>;
+
+      const Tags = ({ areas }) => areas.map((a) => <span className="tag" key={a}>{AREAS[a]}</span>);
+
+      /* ---------- Home ---------- */
+      function Home({ query, recent, onType, onSearch, onPickCollege, onOpen }) {
+        return (
+          <>
+            <div><h1>Find classes</h1><p className="muted">Search the catalog or narrow things down with the filters.</p></div>
+            <form className="search" onSubmit={(e) => { e.preventDefault(); onSearch(); }}>
+              <input type="search" placeholder="Search by course code, name, or requirement" value={query} onChange={(e) => onType(e.target.value)} />
+            </form>
+            <div className="chips">
+              <span className="chips-label">Browse degree requirements by college:</span>
+              {Object.entries(COLLEGES).map(([key, c]) => <button key={key} className="pill" onClick={() => onPickCollege(key)}>{c.name}</button>)}
+            </div>
+            <h2>How it works</h2>
+            <div className="steps">
+              <div className="step"><b>1. Find</b><span className="muted">Search or filter to find classes you need.</span></div>
+              <div className="step"><b>2. Add to cart</b><span className="muted">Pick a section and add it. Nothing is final yet.</span></div>
+              <div className="step"><b>3. Check out</b><span className="muted">Review your schedule and confirm.</span></div>
+            </div>
+            <h2>Recently viewed</h2>
+            <div className="recent">
+              {[0, 1, 2].map((i) => {
+                const c = recent[i] && byCode(recent[i]);
+                return c
+                  ? <button key={i} className="recent-card" onClick={() => onOpen(c.code)}><b>{c.code}</b><br />{c.title}</button>
+                  : <div key={i} className="recent-card empty" />;
+              })}
+            </div>
+          </>
+        );
+      }
+
+      /* ---------- Results ---------- */
+      function ResultCard({ course, filters, tag, onOpen }) {
+        const fits = course.sections.filter((s) => sectionFits(s, filters));
+        const open = fits.reduce((t, s) => t + s.seats, 0);
+        return (
+          <div className="result">
+            <div>
+              <b>{course.code} · {course.title}</b>
+              <div className="meta">{course.credits} credits · {course.campus} campus · {fits.length} section{fits.length > 1 ? "s" : ""}</div>
+              <div><Tags areas={course.areas} />{tag && <span className="tag ok">{tag}</span>}</div>
+            </div>
+            <div className="right">
+              {open ? <span className={"seats" + (open <= 5 ? " low" : "")}>{open} seats open</span> : <span className="seats full">Full</span>}
+              <button className="btn small" onClick={() => onOpen(course.code)}>View class</button>
+            </div>
+          </div>
+        );
+      }
+
+      function Results({ query, filters, onOpen, onRemoveFilter, onClear, onSuggest }) {
+        const { exact, related } = search(query, filters);
+        const af = activeFilters(filters);
+        const total = exact.length + related.length;
+
+        if (!total) {
+          return (
+            <>
+              <div className="empty-state">
+                <div className="bang">!</div>
+                <h2>No classes found</h2>
+                <p className="muted">{af.length ? "Filters from your last search are still on." : "Try a different search."}</p>
+                {af.length > 0 && (
+                  <>
+                    <div className="chips">
+                      {af.map((a) => (
+                        <span className="chip" key={a.k + (a.v || "")}>{a.label}<button onClick={() => onRemoveFilter(a)}>×</button></span>
+                      ))}
+                    </div>
+                    <button className="btn primary" onClick={onClear}>Clear all filters</button>
+                  </>
+                )}
+              </div>
+              <div>
+                <h3>Did you mean…</h3>
+                <div className="chips" style={{ marginTop: 8 }}>
+                  {["INFO 5602", "CSCI 3202", "Writing"].map((s) => <button key={s} className="chip suggest" onClick={() => onSuggest(s)}>{s}</button>)}
+                </div>
+              </div>
+            </>
+          );
+        }
+
+        const toward = filters.req || (filters.college && `${COLLEGES[filters.college].name} requirements`);
+        const tag = toward ? `Counts toward ${toward}` : af.length ? "Fits filters" : "";
+        const heading = query ? `Results for "${query}"` : filters.college ? "Classes that meet this requirement" : af.length ? "Classes matching all filters" : "All classes";
+        return (
+          <>
+            <div className="results-head"><h2>{heading}</h2><span className="muted">{total} class{total > 1 ? "es" : ""}</span></div>
+            {exact.length > 0 && <div className="group-label">Exact match</div>}
+            {exact.map((c) => <ResultCard key={c.code} course={c} filters={filters} tag={tag} onOpen={onOpen} />)}
+            {exact.length > 0 && related.length > 0 && <div className="group-label">Related</div>}
+            {related.map((c) => <ResultCard key={c.code} course={c} filters={filters} tag={tag} onOpen={onOpen} />)}
+          </>
+        );
+      }
+
+      /* ---------- Class page ---------- */
+      function ClassPage({ code, cart, onBack, onAdd, onWait, onRemove }) {
+        const c = byCode(code);
+        const inCart = (id) => cart.find((i) => i.code === code && i.sec === id);
+        const fulfilled = Object.keys(COLLEGES).filter((key) => reqsMet(c, key).length);
+        const full = c.sections.filter((s) => s.seats === 0 && !inCart(s.id));
+        return (
+          <>
+            <button className="back" onClick={onBack}>← Back</button>
+            <div className="class-top">
+              <div>
+                <h1>{c.title}</h1>
+                <div className="muted">{c.code} · {c.credits} credits</div>
+                <div><Tags areas={c.areas} /><span className="tag">{c.campus} campus</span></div>
+                <p>{c.desc}</p>
+              </div>
+              <div className="map">Location / map<br />{c.sections[0].loc === "Online" ? "Online" : c.campus + " campus"}</div>
+            </div>
+            <h2>Sections</h2>
+            {full.map((s) => <div className="banner" key={s.id}>⚠ Section {s.id} is full — choose another section or join the waitlist.</div>)}
+            <table>
+              <thead><tr><th>Section</th><th>Days</th><th>Time</th><th>Instructor</th><th>Seats</th><th></th></tr></thead>
+              <tbody>
+                {c.sections.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.id}</td><td>{s.days.join("")}</td><td>{fmt(s.start)}–{fmt(s.end)}</td><td>{s.instr}</td><td>{seatsText(s.seats)}</td>
+                    <td className="act">
+                      {inCart(s.id) ? <>
+                            <span className={"in-cart" + (inCart(s.id).wait ? " wait" : "")}>{inCart(s.id).wait ? "✓ Waitlisted" : "✓ In cart"}</span>
+                            <button className="btn small" onClick={() => onRemove(inCart(s.id))}>Remove</button>
+                          </>
+                        : s.seats === 0
+                          ? <button className="btn small" onClick={() => onWait(code, s.id)}>Waitlist</button>
+                          : <button className="btn small" onClick={() => onAdd(code, s.id)}>Add to cart</button>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div><details><summary>Prerequisites</summary><p>{c.prereq}</p></details></div>
+            <div><details><summary>Requirements fulfilled</summary>
+              {fulfilled.length === 0 && <p>None.</p>}
+              {fulfilled.map((key) => <p key={key}><b>{COLLEGES[key].name}:</b> {reqsMet(c, key).join(", ")}</p>)}
+            </details></div>
+            <div><details><summary>Notes</summary><p>{c.notes}</p></details></div>
+          </>
+        );
+      }
+
+      /* ---------- Cart ---------- */
+      const Stepper = ({ step }) => (
+        <div className="stepper">
+          {["Cart", "Review", "Done"].map((s, i) => (
+            <span key={s} className={i + 1 === step ? "cur" : ""}><span className="n">{i + 1}</span>{s}</span>
+          ))}
+        </div>
+      );
+
+      function Schedule({ items }) {
+        const START = 8, END = 18, H = 340 / (END - START);
+        return (
+          <div className="sched">
+            <h3>Weekly schedule</h3>
+            <div className="sched-grid">
+              <div />
+              {DAYS.map((d) => <div className="hd" key={d}>{d}</div>)}
+              <div className="times">
+                {[8, 10, 12, 14, 16].map((h) => <span key={h} style={{ top: (h - START) * H }}>{fmt(h).replace(":00 ", " ")}</span>)}
+              </div>
+              {DAYS.map((d) => (
+                <div className="sched-col" key={d}>
+                  {items.filter((i) => sec(i.code, i.sec).days.includes(d)).map((i) => {
+                    const s = sec(i.code, i.sec);
+                    return (
+                      <div className={"blk" + (i.wait ? " wait" : "")} key={itemKey(i)} style={{ top: (s.start - START) * H, height: (s.end - s.start) * H }}>
+                        <b>{i.code}</b>{i.wait && <><br />Waitlist</>}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      function CartPage({ cart, onKeepSearching, onRemove, onCheckout }) {
+        return (
+          <>
+            <button className="back" onClick={onKeepSearching}>← Keep searching</button>
+            <div><h1>Your Cart</h1><span className="muted">Not registered until you check out</span></div>
+            <Stepper step={1} />
+            <div className="cart-grid">
+              <div className="cart-list">
+                {cart.length === 0 && (
+                  <div className="cart-empty">Your cart is empty.<br /><button className="link" onClick={onKeepSearching}>Find classes</button></div>
+                )}
+                {cart.map((i) => {
+                  const c = byCode(i.code), s = sec(i.code, i.sec);
+                  return (
+                    <div className="cart-row" key={itemKey(i)}>
+                      <div>
+                        <b>{c.code} · {c.title}</b>
+                        <div className="muted">Section {s.id} · {when(s)}<br />{s.instr} · {c.credits} credits</div>
+                        {i.wait && <WaitTag />}
+                      </div>
+                      <button className="btn small" onClick={() => onRemove(i)}>Remove</button>
+                    </div>
+                  );
+                })}
+                <button className="btn primary block" disabled={!cart.length} onClick={onCheckout}>Check out</button>
+              </div>
+              <Schedule items={cart} />
+            </div>
+          </>
+        );
+      }
+
+      /* ---------- Done ---------- */
+      function Done({ registered, onSchedule, onPrint, onHome }) {
+        return (
+          <div className="done">
+            <h1>{registered.some((i) => !i.wait) ? "You're registered!" : "You're on the waitlist!"}</h1>
+            <table>
+              <thead><tr><th>Class</th><th>Section</th><th>Time</th><th>Credits</th><th>Status</th></tr></thead>
+              <tbody>
+                {registered.map((i) => {
+                  const c = byCode(i.code), s = sec(i.code, i.sec);
+                  return (
+                    <tr key={itemKey(i)}>
+                      <td>{c.code}<br /><span className="muted">{c.title}</span></td>
+                      <td>{s.id}</td><td>{when(s)}</td><td>{c.credits}</td>
+                      <td className={"status" + (i.wait ? " wait" : "")}>{i.wait ? "Waitlisted" : "Enrolled"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <div style={{ textAlign: "left" }}>
+              <h2>What's next</h2>
+              <ul>
+                <li>Check your schedule for conflicts with work or other commitments.</li>
+                <li>Pay your tuition bill by the deadline.</li>
+                <li>Watch your email for updates from instructors.</li>
+              </ul>
+            </div>
+            <div className="actions">
+              <button className="btn primary" onClick={onSchedule}>View schedule</button>
+              <button className="btn" onClick={onPrint}>Print / email</button>
+              <button className="btn" onClick={onHome}>Back to Home</button>
+            </div>
+          </div>
+        );
+      }
+
+      /* ==================== App ==================== */
+
+      function App() {
+        const [view, setView] = React.useState("home"); // home | results | class | cart | done
+        const [query, setQuery] = React.useState("");
+        const [filters, setFilters] = React.useState(EMPTY_FILTERS);
+        const [advOpen, setAdvOpen] = React.useState(false);
+        const [course, setCourse] = React.useState(null);
+        const [cart, setCart] = React.useState([]);
+        const [registered, setRegistered] = React.useState([]);
+        const [recent, setRecent] = React.useState([]);
+        const [modal, setModal] = React.useState(null); // {type:"remove", item} | {type:"checkout"}
+        const [toast, setToast] = React.useState(null);
+        const timer = React.useRef();
+
+        React.useEffect(() => { window.scrollTo(0, 0); }, [view, course]);
+        React.useEffect(() => {
+          const esc = (e) => e.key === "Escape" && setModal(null);
+          window.addEventListener("keydown", esc);
+          return () => window.removeEventListener("keydown", esc);
+        }, []);
+
+        const showToast = (msg, undo) => {
+          setToast({ msg, undo });
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => setToast(null), 4500);
+        };
+
+        /* navigation */
+        const showResults = () => setView("results");
+        const openClass = (code) => {
+          setRecent((r) => [code, ...r.filter((c) => c !== code)].slice(0, 3));
+          setCourse(code); setView("class");
+        };
+        const goHome = () => { setQuery(""); setView("home"); };
+
+        /* filters */
+        const setFilter = (k, v) => setFilters((f) => ({ ...f, [k]: v, ...(k === "college" ? { req: "" } : {}) }));
+        const toggleDay = (d) => setFilters((f) => ({ ...f, days: f.days.includes(d) ? f.days.filter((x) => x !== d) : [...f.days, d] }));
+        const removeFilter = (a) => {
+          if (a.k === "day") setFilters((f) => ({ ...f, days: f.days.filter((x) => x !== a.v) }));
+          else setFilter(a.k, "");
+          if (view !== "home") setView("results");
+        };
+        const clearFilters = () => { setFilters(EMPTY_FILTERS); setView("results"); };
+        const suggest = (s) => {
+          setFilters(EMPTY_FILTERS);
+          setQuery(s);
+        };
+
+        /* cart */
+        const putInCart = (item, msg) => {
+          const prev = cart.find((i) => sameSlot(i, item)); // section being swapped out, if any
+          setCart((c) => [...c.filter((i) => !sameSlot(i, item)), item]);
+          showToast(msg, () => setCart((c) => [...c.filter((i) => !sameSlot(i, item)), ...(prev ? [prev] : [])]));
+        };
+        const addToCart = (code, id) => putInCart({ code, sec: id }, "Added to cart");
+        const joinWaitlist = (code, id) => putInCart({ code, sec: id, wait: true }, "Joined waitlist — added to cart");
+        const askRemove = (item) => setModal({ type: "remove", item });
+        const removeFromCart = (item) => {
+          const idx = cart.findIndex((i) => itemKey(i) === itemKey(item));
+          setCart((c) => c.filter((i) => itemKey(i) !== itemKey(item)));
+          setModal(null);
+          showToast("Class removed from cart", () => setCart((c) => {
+            const next = c.filter((i) => !sameSlot(i, item));
+            next.splice(idx, 0, item);
+            return next;
+          }));
+        };
+        const confirmRegistration = () => { setRegistered(cart); setCart([]); setModal(null); setView("done"); };
+
+        const showFilters = view === "home" || view === "results";
+        const showCart = showFilters || view === "class";
+        const layoutClass = "layout" + (showFilters ? "" : showCart ? " cart-only" : " no-filters");
+
+        return (
+          <>
+            <Header query={query} showSearch={view !== "home"} cartCount={cart.length}
+              onLogo={goHome} onType={setQuery} onSearch={showResults} onCart={() => setView("cart")} />
+            <Tracker filters={filters} onRemove={removeFilter} onClear={clearFilters} />
+
+            <main className={layoutClass}>
+              {showFilters && (
+                <Filters filters={filters} setFilter={setFilter} toggleDay={toggleDay}
+                  advOpen={advOpen} toggleAdv={() => setAdvOpen((o) => !o)} onShow={showResults} />
+              )}
+              <section className="content">
+                {view === "home" && <Home query={query} recent={recent} onType={setQuery} onSearch={showResults} onOpen={openClass}
+                  onPickCollege={(key) => { setFilter("college", key); setView("results"); }} />}
+                {view === "results" && <Results query={query} filters={filters} onOpen={openClass}
+                  onRemoveFilter={removeFilter} onClear={clearFilters} onSuggest={suggest} />}
+                {view === "class" && <ClassPage code={course} cart={cart}
+                  onBack={showResults}
+                  onAdd={addToCart} onWait={joinWaitlist} onRemove={askRemove} />}
+                {view === "cart" && <CartPage cart={cart} onKeepSearching={showResults}
+                  onRemove={askRemove} onCheckout={() => setModal({ type: "checkout" })} />}
+                {view === "done" && <Done registered={registered} onSchedule={() => { setCart(registered); setView("cart"); }}
+                  onPrint={() => showToast("Print / email is not available in this prototype")} onHome={goHome} />}
+              </section>
+              {showCart && <CartPanel cart={cart} onRemove={askRemove} onCheckout={() => setView("cart")} />}
+            </main>
+
+            <Toast toast={toast} onUndo={() => { toast.undo(); setToast(null); }} />
+            {modal?.type === "remove" && <RemoveModal item={modal.item} onKeep={() => setModal(null)} onRemove={removeFromCart} />}
+            {modal?.type === "checkout" && <CheckoutModal cart={cart} onBack={() => setModal(null)} onConfirm={confirmRegistration} />}
+          </>
+        );
+      }
+
+      const container = document.getElementById("root");
+      const root = ReactDOM.createRoot(container);
+      root.render(<App />);
+    </script>
+  </body>
+</html>
